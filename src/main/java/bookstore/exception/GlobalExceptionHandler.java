@@ -1,7 +1,15 @@
 package bookstore.exception;
 
+import graphql.GraphQLError;
+import graphql.GraphqlErrorBuilder;
+import graphql.schema.DataFetchingEnvironment;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import org.springframework.graphql.data.method.annotation.GraphQlExceptionHandler;
+import org.springframework.graphql.execution.ErrorType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -31,5 +39,26 @@ public class GlobalExceptionHandler {
         body.put("message", ex.getMessage());
 
         return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleConstraintViolation(ConstraintViolationException cvEx, DataFetchingEnvironment env) {
+        String message = cvEx.getConstraintViolations().stream()
+                .map(ConstraintViolation::getMessage)
+                .findFirst()
+                .orElse("Dữ liệu không hợp lệ");
+
+        return GraphqlErrorBuilder.newError(env)
+                .message(message)
+                .errorType(ErrorType.BAD_REQUEST)
+                .build();
+    }
+
+    @GraphQlExceptionHandler
+    public GraphQLError handleRuntimeException(RuntimeException ex, DataFetchingEnvironment env) {
+        return GraphqlErrorBuilder.newError(env)
+                .message(ex.getMessage() != null ? ex.getMessage() : "Lỗi hệ thống")
+                .errorType(ErrorType.INTERNAL_ERROR)
+                .build();
     }
 }

@@ -3,6 +3,7 @@ package bookstore.controller.graphql;
 import bookstore.dto.BookRequestDto;
 import bookstore.entity.Book;
 import bookstore.service.BookService;
+import jakarta.validation.Valid;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
@@ -41,7 +42,7 @@ public class BookGraphQLController {
     }
 
     @MutationMapping
-    public Book updateBook(@Argument Long id, @Argument BookRequestDto input) {
+    public Book updateBook(@Argument Long id, @Argument @Valid BookRequestDto input) {
         Book bookDetails = new Book();
         bookDetails.setTitle(input.getTitle());
         bookDetails.setPrice(input.getPrice());
